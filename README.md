@@ -14,57 +14,61 @@ A Windows overlay application for chess.com that displays real-time move analysi
 - **Customizable UI**: Drag and resize all panels, configurable hotkeys
 - **Click-through Overlay**: Doesn't interfere with gameplay
 
-## Requirements
-
-- Windows 10/11
-- .NET 6.0 SDK (for building) or Runtime
-- Stockfish chess engine
-- Browser extension (Chrome, Edge, or Firefox)
-
-## Installation
+## Quick Start Guide
 
 ### Step 1: Download Stockfish
 
 1. Go to https://stockfishchess.org/download/
-2. Download the Windows version
-3. Extract `stockfish.exe`
+2. Click **Windows** to download
+3. Extract the ZIP file
+4. Rename the exe to `stockfish.exe`
 
-### Step 2: Build & Run
+### Step 2: Clone and Build
 
 ```bash
-# Clone the repo
+# Clone the repository
 git clone https://github.com/IdanMRR/ChessOverlay.git
 cd ChessOverlay
 
 # Build the overlay
 dotnet publish overlay/ChessOverlay.csproj -c Release -r win-x64 --self-contained
-
-# Copy stockfish.exe to output folder
-copy stockfish.exe overlay\bin\Release\net6.0-windows\win-x64\publish\
-
-# Run
-overlay\bin\Release\net6.0-windows\win-x64\publish\ChessOverlay.exe
 ```
 
-### Step 3: Install Browser Extension
+### Step 3: Setup Files
 
-See Browser Extension section below.
+1. Copy `stockfish.exe` to: `overlay\bin\Release\net6.0-windows\win-x64\publish\`
+2. Your folder should now have both `ChessOverlay.exe` and `stockfish.exe`
 
-## Browser Extension
+### Step 4: Install Browser Extension
 
-The extension reads the board position from chess.com and sends it to the overlay.
+**For Chrome / Edge:**
+1. Open your browser
+2. Go to `chrome://extensions` (Chrome) or `edge://extensions` (Edge)
+3. Enable **Developer mode** (toggle in top right)
+4. Click **Load unpacked**
+5. Select the `extension` folder from the cloned repo
 
-### Chrome/Edge
-1. Open `chrome://extensions` or `edge://extensions`
-2. Enable "Developer mode"
-3. Click "Load unpacked"
-4. Select the `extension` folder
+**For Firefox:**
+1. Open Firefox
+2. Go to `about:debugging`
+3. Click **This Firefox**
+4. Click **Load Temporary Add-on**
+5. Select `manifest-firefox.json` from the `extension` folder
 
-### Firefox
-1. Open `about:debugging`
-2. Click "This Firefox"
-3. Click "Load Temporary Add-on"
-4. Select `manifest-firefox.json` from the `extension` folder
+### Step 5: Run
+
+1. **Start the overlay**: Run `ChessOverlay.exe`
+2. **Open chess.com** in your browser
+3. **Start a game** - the overlay will automatically detect the board and show analysis
+
+## How to Use
+
+1. **Start a game** on chess.com
+2. **Arrows** appear showing the best moves (green = best, yellow = 2nd, orange = 3rd)
+3. **Eval bar** on the left shows who's winning
+4. **Analysis panel** on the right shows move details
+5. Press **INSERT** to open settings menu
+6. Press **INSERT** again and click **Edit Mode** to drag/resize panels
 
 ## Hotkeys
 
@@ -79,45 +83,39 @@ The extension reads the board position from chess.com and sends it to the overla
 | PAGE UP | Increase analysis depth |
 | PAGE DOWN | Decrease analysis depth |
 
-## Building from Source
+## Requirements
 
-```bash
-# Build overlay
-dotnet build overlay/ChessOverlay.csproj -c Release
+- Windows 10/11
+- .NET 6.0 SDK or Runtime
+- Chrome, Edge, or Firefox browser
 
-# Build loader (bundles overlay + stockfish)
-dotnet publish loader/ChessLoader.csproj -c Release -r win-x64 --self-contained
-```
+## Troubleshooting
+
+**Arrows not showing?**
+- Make sure the browser extension is installed and enabled
+- Check that ChessOverlay.exe is running
+- Press F1 to toggle arrows on
+
+**No analysis?**
+- Make sure `stockfish.exe` is in the same folder as `ChessOverlay.exe`
+- Check the overlay.log file for errors
+
+**Extension not working?**
+- Refresh the chess.com page after installing the extension
+- Make sure you're on chess.com (not lichess or other sites)
 
 ## Project Structure
 
 ```
 ChessOverlay/
 ├── overlay/           # Main WPF overlay application
-│   ├── MainWindow.xaml(.cs)  # UI and core logic
-│   └── GameDatabase.cs       # Game history storage
-├── loader/            # Single-EXE loader/launcher
-├── extension/         # Browser extension
-│   ├── content.js     # Chess.com board reader
-│   ├── popup.html/js  # Extension popup
-│   └── manifest.json  # Chrome/Edge manifest
-└── stockfish/         # Stockfish chess engine
+├── loader/            # Single-EXE loader (optional)
+├── extension/         # Browser extension (required)
+│   ├── content.js     # Reads chess.com board
+│   ├── manifest.json  # Chrome/Edge
+│   └── manifest-firefox.json  # Firefox
+└── README.md
 ```
-
-## How It Works
-
-1. Browser extension monitors chess.com for board changes
-2. Extension sends board position (FEN) to local HTTP server (port 5555)
-3. Overlay receives position and runs Stockfish analysis
-4. Results are displayed as arrows and evaluation on screen
-
-## Configuration
-
-Settings are saved to `config.json` in the application directory:
-- Panel positions and sizes
-- Display preferences
-- Analysis depth
-- Hotkey bindings
 
 ## License
 
