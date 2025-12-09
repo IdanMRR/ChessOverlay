@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project outputDir=".\Confused" baseDir=".\bin\Release\net6.0-windows\win-x64\publish" xmlns="http://confuser.codeplex.com">
+  <!-- Global protection settings -->
+  <rule pattern="true" preset="maximum" inherit="false">
+    <!-- Anti-Debug Protection -->
+    <protection id="anti debug" />
+
+    <!-- Anti-Dump Protection -->
+    <protection id="anti dump" />
+
+    <!-- Anti-IL Decompiler -->
+    <protection id="anti ildasm" />
+
+    <!-- Anti-Tamper (detect modifications) -->
+    <protection id="anti tamper" />
+
+    <!-- Control Flow Obfuscation -->
+    <protection id="ctrl flow" />
+
+    <!-- Constant Encryption -->
+    <protection id="constants" />
+
+    <!-- Invalid Metadata -->
+    <protection id="invalid metadata" />
+
+    <!-- Reference Proxy -->
+    <protection id="ref proxy" />
+
+    <!-- Resource Encryption -->
+    <protection id="resources" />
+
+    <!-- Symbol Renaming (aggressive) -->
+    <protection id="rename">
+      <argument name="mode" value="sequential" />
+      <argument name="renPublic" value="true" />
+      <argument name="renameArgs" value="true" />
+    </protection>
+
+    <!-- String Encryption -->
+    <protection id="constants">
+      <argument name="mode" value="dynamic" />
+      <argument name="decoderCount" value="5" />
+    </protection>
+  </rule>
+
+  <!-- Assembly to protect -->
+  <module path="ChessOverlay.dll" />
+</project>

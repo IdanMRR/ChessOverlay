@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Helper",
+  "version": "1.0",
+  "description": "Chess analysis overlay helper",
+  "permissions": ["activeTab"],
+  "host_permissions": [
+    "https://www.chess.com/*",
+    "http://localhost:5555/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Chess Helper"
+  }
+}

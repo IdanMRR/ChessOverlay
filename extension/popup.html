@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      width: 200px;
+      padding: 15px;
+      font-family: Arial, sans-serif;
+    }
+    h3 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+    .status {
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .connected {
+      background: #d4edda;
+      color: #155724;
+    }
+    .disconnected {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .enable {
+      background: #28a745;
+      color: white;
+    }
+    .disable {
+      background: #dc3545;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h3>Chess Helper</h3>
+  <div id="status" class="status disconnected">Not on chess.com</div>
+  <button id="toggleBtn" class="enable">Enable</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>

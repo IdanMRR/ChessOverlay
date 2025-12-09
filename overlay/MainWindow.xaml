@@ -1,0 +1,970 @@
+<Window x:Class="ChessOverlay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chess Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Left="0" Top="0"
+        Width="800" Height="800">
+
+    <Window.Resources>
+        <!-- Dark theme ComboBox Toggle Button -->
+        <ControlTemplate x:Key="DarkComboBoxToggleButton" TargetType="ToggleButton">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="20"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="Border" Grid.ColumnSpan="2" Background="#333333" BorderBrush="#555555" BorderThickness="1" CornerRadius="4"/>
+                <Border Grid.Column="0" Background="Transparent" Margin="1"/>
+                <Path x:Name="Arrow" Grid.Column="1" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0 0 L 4 4 L 8 0 Z"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Border" Property="Background" Value="#444444"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Dark theme ComboBox style -->
+        <Style x:Key="DarkComboBox" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#333333"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Name="ToggleButton" Template="{StaticResource DarkComboBoxToggleButton}"
+                                          Focusable="False" IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press"/>
+                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="8,3,23,3" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="200">
+                                    <Border x:Name="DropDownBorder" Background="#333333" BorderThickness="1" BorderBrush="#555555" CornerRadius="4"/>
+                                    <ScrollViewer Margin="2" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark theme ComboBoxItem style -->
+        <Style x:Key="DarkComboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#333333"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Border" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#4a90d9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#4a90d9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark Button Style -->
+        <Style x:Key="DarkButton" TargetType="Button">
+            <Setter Property="Background" Value="#383838"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#484848"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#2a2a2a"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Red Button Style -->
+        <Style x:Key="RedButton" TargetType="Button">
+            <Setter Property="Background" Value="#dc2626"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#ef4444"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#b91c1c"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Green Button Style -->
+        <Style x:Key="GreenButton" TargetType="Button">
+            <Setter Property="Background" Value="#16a34a"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#22c55e"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#15803d"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Blue Button Style -->
+        <Style x:Key="BlueButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563eb"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#3b82f6"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1d4ed8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Checkbox Style -->
+        <Style x:Key="ModernCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="checkBorder" Width="18" Height="18" Background="#333" BorderBrush="#555" BorderThickness="1" CornerRadius="4" VerticalAlignment="Center">
+                                <Path x:Name="checkMark" Data="M 2 6 L 6 10 L 14 2" Stroke="#22c55e" StrokeThickness="2" Visibility="Collapsed" Margin="1"/>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="#22c55e"/>
+                                <Setter TargetName="checkBorder" Property="Background" Value="#1a3a2a"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="checkBorder" Property="BorderBrush" Value="#666"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Canvas>
+        <!-- Canvas for drawing arrows -->
+        <Canvas x:Name="ArrowCanvas" />
+
+        <!-- Evaluation bar - DRAGGABLE & RESIZABLE - Modern Design -->
+        <Border x:Name="EvalBarBorder"
+                Width="36"
+                Height="320"
+                MinWidth="28"
+                MaxWidth="50"
+                MinHeight="200"
+                MaxHeight="800"
+                CornerRadius="10"
+                Background="#F0101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                MouseLeftButtonDown="Draggable_MouseDown"
+                MouseLeftButtonUp="Draggable_MouseUp"
+                MouseMove="Draggable_MouseMove"
+                Tag="EvalBar">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="EvalResizeGrip"
+                        Grid.Row="2"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,2,2"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="EvalResize_MouseDown"
+                        MouseLeftButtonUp="EvalResize_MouseUp"
+                        MouseMove="EvalResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header with eval value -->
+                <Border Grid.Row="0" Background="#22FFFFFF" CornerRadius="10,10,0,0" Padding="4,6">
+                    <TextBlock x:Name="EvalText"
+                               Text="+0.0"
+                               Foreground="#22c55e"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               FontFamily="Consolas"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <!-- Bar container -->
+                <Border Grid.Row="1" Margin="4,4" CornerRadius="4" ClipToBounds="True" Background="#1a1a1a">
+                    <Grid>
+                        <!-- White part (bottom) -->
+                        <Border x:Name="WhitePart"
+                                Background="White"
+                                VerticalAlignment="Bottom"
+                                CornerRadius="0,0,3,3"
+                                Height="120"/>
+                        <!-- Black part (top) - visual only, fills remaining -->
+                        <Border x:Name="BlackPart"
+                                Background="#1a1a1a"
+                                VerticalAlignment="Top"
+                                CornerRadius="3,3,0,0"
+                                Height="120"/>
+                    </Grid>
+                </Border>
+
+                <!-- Footer - Side indicator -->
+                <Border Grid.Row="2" Background="#18FFFFFF" CornerRadius="0,0,10,10" Padding="4,4">
+                    <TextBlock x:Name="EvalSideText" Text="=" Foreground="#666" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </Border>
+
+                <!-- Drag indicator -->
+                <Border x:Name="EvalBarDragIndicator"
+                        Grid.Row="0"
+                        Background="#DD22AAFF"
+                        CornerRadius="4"
+                        Padding="4,2"
+                        VerticalAlignment="Top"
+                        HorizontalAlignment="Center"
+                        Margin="0,-18,0,0"
+                        Visibility="Collapsed">
+                    <TextBlock Text="&#x2630;" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Status indicator - DRAGGABLE -->
+        <Border x:Name="StatusBorder"
+                Background="#F0141414"
+                CornerRadius="8"
+                Padding="12,6"
+                BorderBrush="#33FFFFFF"
+                BorderThickness="1"
+                MouseLeftButtonDown="Draggable_MouseDown"
+                MouseLeftButtonUp="Draggable_MouseUp"
+                MouseMove="Draggable_MouseMove"
+                Tag="Status">
+            <Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusDot"
+                             Width="8" Height="8"
+                             Fill="#4ade80"
+                             Margin="0,0,8,0"
+                             VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusText"
+                               Text="Ready"
+                               Foreground="White"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               FontFamily="Segoe UI"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                <!-- Drag indicator - positioned at top, not covering content -->
+                <Border x:Name="StatusDragIndicator"
+                        Background="#DD22AAFF"
+                        CornerRadius="4"
+                        Padding="4,2"
+                        VerticalAlignment="Top"
+                        HorizontalAlignment="Center"
+                        Margin="0,-18,0,0"
+                        Visibility="Collapsed">
+                    <TextBlock Text="&#x2630;" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Analysis Panel - DRAGGABLE & RESIZABLE - Consistent Design -->
+        <Border x:Name="AnalysisPanel"
+                MinWidth="150"
+                MaxWidth="400"
+                MinHeight="150"
+                MaxHeight="500"
+                CornerRadius="10"
+                Background="#F0101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                MouseLeftButtonDown="Draggable_MouseDown"
+                MouseLeftButtonUp="Draggable_MouseUp"
+                MouseMove="Draggable_MouseMove"
+                Tag="Analysis">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="AnalysisResizeGrip"
+                        Grid.Row="2"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,4"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="AnalysisResize_MouseDown"
+                        MouseLeftButtonUp="AnalysisResize_MouseUp"
+                        MouseMove="AnalysisResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header -->
+                <Border Grid.Row="0" Background="#22FFFFFF" CornerRadius="10,10,0,0" Padding="12,10">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Engine Analysis" Foreground="White" FontWeight="Bold" FontSize="14" FontFamily="Segoe UI"/>
+                            <TextBlock x:Name="DepthText" Text=" (1.5s)" Foreground="#666" FontSize="11" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        </StackPanel>
+                        <!-- Drag indicator - positioned at right side, not covering content -->
+                        <Border x:Name="AnalysisDragIndicator"
+                                Background="#DD22AAFF"
+                                CornerRadius="4"
+                                Padding="4,2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,-8,0"
+                                Visibility="Collapsed">
+                            <TextBlock Text="&#x2630;" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Move List -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,5,0,5">
+                    <StackPanel x:Name="MoveListPanel" Margin="8,0">
+                        <!-- Move items added dynamically -->
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Footer with WDL and evaluation -->
+                <Border Grid.Row="2" Background="#18FFFFFF" CornerRadius="0,0,10,10" Padding="12,10">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="EvalSummary" Grid.Column="0" Text="Eval: +0.0" Foreground="#AAA" FontSize="11" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TimeText" Grid.Column="1" Text="0ms" Foreground="#666" FontSize="10"/>
+                        </Grid>
+                        <TextBlock x:Name="WdlText" Text="" Foreground="#888" FontSize="10" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Opening Trainer Panel - Consistent Design -->
+        <Border x:Name="OpeningTrainerPanel"
+                Width="220"
+                MinWidth="180"
+                MaxWidth="350"
+                MinHeight="120"
+                MaxHeight="300"
+                CornerRadius="10"
+                Background="#F0101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="OpeningResizeGrip"
+                        Grid.Row="1"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,4"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="OpeningResize_MouseDown"
+                        MouseLeftButtonUp="OpeningResize_MouseUp"
+                        MouseMove="OpeningResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header - DRAG HANDLE -->
+                <Border x:Name="OpeningHeader" Grid.Row="0" Background="#22FFFFFF" CornerRadius="10,10,0,0" Padding="10,8"
+                        MouseLeftButtonDown="OpeningPanel_MouseDown"
+                        MouseLeftButtonUp="OpeningPanel_MouseUp"
+                        MouseMove="OpeningPanel_MouseMove">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Background="#a855f7" CornerRadius="4" Padding="6,3" Margin="0,0,8,0">
+                            <TextBlock Text="OPENING" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                        </Border>
+                        <TextBlock x:Name="OpeningNameText" Grid.Column="1" Text="Italian Game" Foreground="White" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="2" Content="✕" Style="{StaticResource DarkButton}" Padding="4,1" FontSize="9" Click="CloseOpening_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Content -->
+                <StackPanel Grid.Row="1" Margin="10,8,10,10">
+                    <TextBlock x:Name="OpeningDescText" Text="Classic opening" Foreground="#888" FontSize="10" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                    <Border Background="#22a855f7" CornerRadius="6" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock x:Name="OpeningMoveText" Text="Play: E2-E4" Foreground="#22c55e" FontWeight="Bold" FontSize="14"/>
+                            <TextBlock x:Name="OpeningProgressText" Text="0/5 moves" Foreground="#666" FontSize="10" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Settings Button - HIDDEN -->
+        <Border x:Name="SettingsButton"
+                Visibility="Collapsed"
+                Background="#F0141414"
+                CornerRadius="20"
+                Width="40" Height="40"
+                BorderBrush="#33FFFFFF"
+                BorderThickness="1"
+                Cursor="Hand"
+                MouseLeftButtonDown="SettingsButton_Click">
+            <TextBlock Text="&#9881;" Foreground="White" FontSize="20"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+
+        <!-- Settings Menu - Professional Design - DRAGGABLE & RESIZABLE -->
+        <Border x:Name="SettingsMenu"
+                MinWidth="200"
+                MaxWidth="400"
+                MinHeight="200"
+                MaxHeight="800"
+                CornerRadius="12"
+                Background="#F5101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Padding="0"
+                MouseLeftButtonDown="SettingsMenu_MouseDown"
+                MouseLeftButtonUp="SettingsMenu_MouseUp"
+                MouseMove="SettingsMenu_MouseMove">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Edge Resize Grips -->
+                <!-- Left Edge -->
+                <Border x:Name="SettingsResizeLeft"
+                        Width="5" Background="Transparent" Cursor="SizeWE"
+                        HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                        Panel.ZIndex="100" Margin="0,12,0,12"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="Left"/>
+                <!-- Right Edge -->
+                <Border x:Name="SettingsResizeRight"
+                        Width="5" Background="Transparent" Cursor="SizeWE"
+                        HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        Panel.ZIndex="100" Margin="0,12,0,12"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="Right"/>
+                <!-- Top Edge -->
+                <Border x:Name="SettingsResizeTop"
+                        Height="5" Background="Transparent" Cursor="SizeNS"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                        Panel.ZIndex="100" Margin="12,0,12,0"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="Top"/>
+                <!-- Bottom Edge -->
+                <Border x:Name="SettingsResizeBottom"
+                        Height="5" Background="Transparent" Cursor="SizeNS"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                        Panel.ZIndex="100" Margin="12,0,12,0"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="Bottom"/>
+                <!-- Bottom Right Corner -->
+                <Border x:Name="SettingsResizeGrip"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Panel.ZIndex="101"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="BottomRight">
+                    <Path Data="M0,12 L12,0 M4,12 L12,4 M8,12 L12,8"
+                          Stroke="#555" StrokeThickness="1"/>
+                </Border>
+                <!-- Top Left Corner -->
+                <Border Width="12" Height="12" Background="Transparent" Cursor="SizeNWSE"
+                        HorizontalAlignment="Left" VerticalAlignment="Top" Panel.ZIndex="101"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="TopLeft"/>
+                <!-- Top Right Corner -->
+                <Border Width="12" Height="12" Background="Transparent" Cursor="SizeNESW"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="101"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="TopRight"/>
+                <!-- Bottom Left Corner -->
+                <Border Width="12" Height="12" Background="Transparent" Cursor="SizeNESW"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Panel.ZIndex="101"
+                        MouseLeftButtonDown="SettingsEdgeResize_MouseDown"
+                        MouseLeftButtonUp="SettingsEdgeResize_MouseUp"
+                        MouseMove="SettingsEdgeResize_MouseMove" Tag="BottomLeft"/>
+
+                <!-- Header - drag handle -->
+                <Border Grid.Row="0" Background="#22FFFFFF" CornerRadius="12,12,0,0" Padding="16,14" Cursor="SizeAll">
+                    <Grid>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#x2630;" Foreground="#666" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Settings" Foreground="White" FontWeight="Bold" FontSize="18"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtSettingsHint" Text="Drag header to move • INSERT to close" Foreground="#555" FontSize="10" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Content -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16,12,16,16">
+
+                        <!-- Display Section -->
+                        <TextBlock Text="DISPLAY" Foreground="#666" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkShowArrows" Content="Show Arrows" Style="{StaticResource ModernCheckBox}" IsChecked="True" Margin="0,0,0,8" Click="Setting_Changed"/>
+                        <CheckBox x:Name="ChkShowEvalBar" Content="Show Eval Bar" Style="{StaticResource ModernCheckBox}" IsChecked="True" Margin="0,0,0,8" Click="Setting_Changed"/>
+                        <CheckBox x:Name="ChkShowAnalysis" Content="Show Analysis Panel" Style="{StaticResource ModernCheckBox}" IsChecked="True" Margin="0,0,0,8" Click="Setting_Changed"/>
+                        <CheckBox x:Name="ChkShowLiveGame" Content="Show Current Game" Style="{StaticResource ModernCheckBox}" IsChecked="True" Margin="0,0,0,0" Click="LiveGame_Changed"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Analysis Section -->
+                        <TextBlock Text="ANALYSIS" Foreground="#666" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Analysis Time" Foreground="#AAA" FontSize="12" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbDepth" SelectedIndex="1" SelectionChanged="Depth_Changed" Style="{StaticResource DarkComboBox}" Height="32">
+                            <ComboBoxItem Content="Fast (0.5s)" Tag="8" Style="{StaticResource DarkComboBoxItem}"/>
+                            <ComboBoxItem Content="Normal (1.5s)" Tag="12" Style="{StaticResource DarkComboBoxItem}"/>
+                            <ComboBoxItem Content="Deep (3s)" Tag="16" Style="{StaticResource DarkComboBoxItem}"/>
+                            <ComboBoxItem Content="Very Deep (5s)" Tag="20" Style="{StaticResource DarkComboBoxItem}"/>
+                        </ComboBox>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Opening Trainer Section -->
+                        <TextBlock Text="OPENING TRAINER" Foreground="#a855f7" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkOpeningTrainer" Content="Enable Opening Trainer" Style="{StaticResource ModernCheckBox}" IsChecked="False" Margin="0,0,0,8" Click="OpeningTrainer_Changed"/>
+                        <TextBlock Text="Select Opening" Foreground="#AAA" FontSize="12" Margin="0,4,0,6"/>
+                        <ComboBox x:Name="CmbOpening" SelectedIndex="0" SelectionChanged="Opening_Changed" Style="{StaticResource DarkComboBox}" Height="32" IsEnabled="False">
+                            <ComboBoxItem Content="-- Select Opening --" Style="{StaticResource DarkComboBoxItem}"/>
+                        </ComboBox>
+                        <TextBlock Text="Purple arrow shows the next opening move" Foreground="#555" FontSize="10" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- UI Positioning Section -->
+                        <TextBlock Text="UI POSITIONING" Foreground="#666" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkEditMode" Content="Enable Drag Mode" Style="{StaticResource ModernCheckBox}" IsChecked="False" Margin="0,0,0,6" Click="EditMode_Changed"/>
+                        <TextBlock Text="Drag UI elements to reposition them" Foreground="#555" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <Button x:Name="BtnResetPositions" Content="Reset Positions" Style="{StaticResource DarkButton}" Click="ResetPositions_Click"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Game History Section -->
+                        <TextBlock Text="GAME HISTORY" Foreground="#22c55e" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <Button x:Name="BtnShowHistory" Content="📊 View Game History" Style="{StaticResource BlueButton}" Click="ShowHistory_Click"/>
+                        <TextBlock x:Name="HistoryStatsText" Text="0 games recorded" Foreground="#555" FontSize="10" Margin="0,6,0,0"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Keybinds Section -->
+                        <TextBlock Text="KEYBINDS" Foreground="#f59e0b" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Menu Open Key" Foreground="#AAA" FontSize="12" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#22FFFFFF" CornerRadius="6" Padding="10,8" Margin="0,0,8,0">
+                                <TextBlock x:Name="TxtMenuKeybind" Text="INSERT" Foreground="White" FontSize="12" FontFamily="Consolas"/>
+                            </Border>
+                            <Button x:Name="BtnChangeKeybind" Grid.Column="1" Content="Change" Style="{StaticResource DarkButton}" Width="70" Click="ChangeKeybind_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="TxtKeybindHint" Text="Press a key to set new keybind" Foreground="#555" FontSize="10" Margin="0,6,0,0" Visibility="Collapsed"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Config Section -->
+                        <TextBlock Text="CONFIGURATION" Foreground="#666" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <Button x:Name="BtnSaveConfig" Content="Save Settings" Style="{StaticResource BlueButton}" Click="SaveConfig_Click"/>
+                        <TextBlock Text="✓ Settings auto-save on any change" Foreground="#22c55e" FontSize="10" Margin="0,6,0,0"/>
+
+                        <Border Background="#22FFFFFF" Height="1" Margin="0,16"/>
+
+                        <!-- Exit Button -->
+                        <Button x:Name="BtnExit" Content="EXIT OVERLAY" Style="{StaticResource RedButton}" FontWeight="Bold" Click="ExitButton_Click"/>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Game History Panel - DRAGGABLE & RESIZABLE -->
+        <Border x:Name="HistoryPanel"
+                Width="400"
+                Height="500"
+                MinWidth="280"
+                MaxWidth="600"
+                MinHeight="300"
+                MaxHeight="700"
+                CornerRadius="12"
+                Background="#F5101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="HistoryResizeGrip"
+                        Grid.Row="2"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,4"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="HistoryResize_MouseDown"
+                        MouseLeftButtonUp="HistoryResize_MouseUp"
+                        MouseMove="HistoryResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header - DRAG HANDLE -->
+                <Border x:Name="HistoryHeader" Grid.Row="0" Background="#22FFFFFF" CornerRadius="12,12,0,0" Padding="16,12"
+                        MouseLeftButtonDown="HistoryPanel_MouseDown"
+                        MouseLeftButtonUp="HistoryPanel_MouseUp"
+                        MouseMove="HistoryPanel_MouseMove">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#x2630;" Foreground="#666" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="📊 Game History" Foreground="White" FontWeight="Bold" FontSize="16"/>
+                            </StackPanel>
+                            <TextBlock x:Name="HistorySubtitle" Text="Your recorded games • Drag to move" Foreground="#555" FontSize="11"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="✕" Style="{StaticResource DarkButton}" Padding="8,4" Click="CloseHistory_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Game List -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0">
+                    <StackPanel x:Name="GameListPanel" Margin="8">
+                        <!-- Games will be populated here -->
+                        <TextBlock x:Name="NoGamesText" Text="No games recorded yet.&#x0a;Play a game to start tracking!"
+                                   Foreground="#555" FontSize="12" TextAlignment="Center" Margin="0,50,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Footer with stats -->
+                <Border Grid.Row="2" Background="#11FFFFFF" Padding="12,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                            <TextBlock x:Name="TotalGamesText" Text="0" Foreground="#22c55e" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Games" Foreground="#555" FontSize="10" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                            <TextBlock x:Name="TotalBrilliantsText" Text="0" Foreground="#00CED1" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Brilliants" Foreground="#555" FontSize="10" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                            <TextBlock x:Name="TotalBlundersText" Text="0" Foreground="#ef4444" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Blunders" Foreground="#555" FontSize="10" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Live Game Panel (shows current game moves in real-time) - DRAGGABLE & RESIZABLE -->
+        <Border x:Name="LiveGamePanel"
+                Width="200"
+                MinWidth="140"
+                MaxWidth="350"
+                MinHeight="100"
+                MaxHeight="400"
+                CornerRadius="10"
+                Background="#F0101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="LiveGameResizeGrip"
+                        Grid.Row="2"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,4"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="LiveGameResize_MouseDown"
+                        MouseLeftButtonUp="LiveGameResize_MouseUp"
+                        MouseMove="LiveGameResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header - DRAG HANDLE -->
+                <Border x:Name="LiveGameHeader" Grid.Row="0" Background="#22FFFFFF" CornerRadius="10,10,0,0" Padding="8,6"
+                        MouseLeftButtonDown="LiveGamePanel_MouseDown"
+                        MouseLeftButtonUp="LiveGamePanel_MouseUp"
+                        MouseMove="LiveGamePanel_MouseMove">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Current Game" Foreground="#22c55e" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock x:Name="LiveMoveCount" Text="0 moves" Foreground="#666" FontSize="9"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="✕" Style="{StaticResource DarkButton}" Padding="4,1" FontSize="9" Click="CloseLiveGame_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Live Move List - Scrollable -->
+                <ScrollViewer x:Name="LiveMoveScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="180" Margin="0,4,0,4">
+                    <StackPanel x:Name="LiveMoveList" Margin="6,0"/>
+                </ScrollViewer>
+
+                <!-- Footer - stats -->
+                <Border Grid.Row="2" Background="#18FFFFFF" CornerRadius="0,0,10,10" Padding="8,4">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="LiveBrilliantCount" Text="0" Foreground="#00CED1" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" ToolTip="Brilliant moves"/>
+                        <TextBlock x:Name="LiveBlunderCount" Grid.Column="1" Text="0" Foreground="#ef4444" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" ToolTip="Blunders"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Game Replay Panel (shows when viewing a game) - DRAGGABLE & RESIZABLE -->
+        <Border x:Name="ReplayPanel"
+                Width="230"
+                MinWidth="180"
+                MaxWidth="400"
+                MinHeight="150"
+                MaxHeight="450"
+                CornerRadius="10"
+                Background="#F0101010"
+                BorderBrush="#44FFFFFF"
+                BorderThickness="1"
+                Visibility="Collapsed"
+                Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Resize Grip - Clean -->
+                <Border x:Name="ReplayResizeGrip"
+                        Grid.Row="2"
+                        Width="12" Height="12"
+                        Background="Transparent"
+                        Cursor="SizeNWSE"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,4"
+                        Panel.ZIndex="100"
+                        MouseLeftButtonDown="ReplayResize_MouseDown"
+                        MouseLeftButtonUp="ReplayResize_MouseUp"
+                        MouseMove="ReplayResize_MouseMove">
+                    <Path Data="M0,10 L10,0 M4,10 L10,4 M7,10 L10,7"
+                          Stroke="#666" StrokeThickness="1"/>
+                </Border>
+
+                <!-- Header - DRAG HANDLE -->
+                <Border x:Name="ReplayHeader" Grid.Row="0" Background="#22FFFFFF" CornerRadius="10,10,0,0" Padding="10,8"
+                        MouseLeftButtonDown="ReplayPanel_MouseDown"
+                        MouseLeftButtonUp="ReplayPanel_MouseUp"
+                        MouseMove="ReplayPanel_MouseMove">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock x:Name="ReplayGameTitle" Text="Game Replay" Foreground="White" FontWeight="Bold" FontSize="13"/>
+                            <TextBlock x:Name="ReplayGameDate" Text="" Foreground="#666" FontSize="10"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="✕" Style="{StaticResource DarkButton}" Padding="6,2" FontSize="10" Click="CloseReplay_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Move List - Compact -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="200" Margin="0,4,0,4">
+                    <StackPanel x:Name="ReplayMoveList" Margin="6,0"/>
+                </ScrollViewer>
+
+                <!-- Navigation Controls - Compact -->
+                <Border Grid.Row="2" Background="#18FFFFFF" CornerRadius="0,0,10,10" Padding="8,6">
+                    <StackPanel>
+                        <!-- Move counter -->
+                        <TextBlock x:Name="ReplayMoveNumber" Text="Move 1/20" Foreground="#888" FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                        <!-- Navigation buttons - single row -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" x:Name="BtnFirstMove" Content="⏮" Style="{StaticResource DarkButton}" Padding="4,3" FontSize="11" Margin="0,0,2,0" Click="FirstMove_Click" ToolTip="Start"/>
+                            <Button Grid.Column="1" x:Name="BtnPrevMove" Content="◀" Style="{StaticResource DarkButton}" Padding="4,3" FontSize="11" Margin="2,0,2,0" Click="PrevMove_Click" ToolTip="Previous"/>
+                            <Button Grid.Column="2" x:Name="BtnNextMove" Content="▶" Style="{StaticResource DarkButton}" Padding="4,3" FontSize="11" Margin="2,0,2,0" Click="NextMove_Click" ToolTip="Next"/>
+                            <Button Grid.Column="3" x:Name="BtnLastMove" Content="⏭" Style="{StaticResource DarkButton}" Padding="4,3" FontSize="11" Margin="2,0,0,0" Click="LastMove_Click" ToolTip="End"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Edit Mode Banner -->
+        <Border x:Name="EditModeBanner"
+                Background="#E022AAFF"
+                CornerRadius="8"
+                Padding="16,10"
+                Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="EDIT MODE" Foreground="White" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock Text=" - Drag elements to reposition" Foreground="#DDD" FontSize="12" VerticalAlignment="Center"/>
+                <Button Content="Done" Style="{StaticResource GreenButton}" Margin="20,0,0,0" Padding="14,6" Click="DoneEditing_Click"/>
+            </StackPanel>
+        </Border>
+    </Canvas>
+</Window>
