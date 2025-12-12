@@ -79,7 +79,7 @@ namespace ChessOverlay
         private bool _showArrows = true;
         private bool _showEvalBar = true;
         private bool _showAnalysis = true;
-        private int _analysisDepth = 12;
+        private int _analysisDepth = 16;  // Default to deeper analysis
         private int _analysisTime = 500;
         private bool _settingsOpen = false;
         private bool _uiHidden = false;  // Toggle all UI visibility with Home key
@@ -587,7 +587,7 @@ namespace ChessOverlay
                         ChkShowLiveGame.IsChecked = _showLiveGame;
 
                         // Update depth combo
-                        CmbDepth.SelectedIndex = _analysisDepth switch { 8 => 0, 12 => 1, 16 => 2, 20 => 3, _ => 1 };
+                        CmbDepth.SelectedIndex = _analysisDepth switch { 8 => 0, 12 => 1, 16 => 2, 20 => 3, _ => 2 };
 
                         // Load opening trainer settings
                         _openingTrainerEnabled = config.OpeningTrainerEnabled;
@@ -757,8 +757,8 @@ namespace ChessOverlay
         {
             if (CmbDepth.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
-                _analysisDepth = int.Parse(item.Tag.ToString() ?? "12");
-                string timeStr = _analysisDepth switch { 8 => "0.5s", 12 => "1.5s", 16 => "3s", 20 => "5s", _ => "1.5s" };
+                _analysisDepth = int.Parse(item.Tag.ToString() ?? "16");
+                string timeStr = _analysisDepth switch { 8 => "0.8s", 12 => "2s", 16 => "4s", 20 => "7s", _ => "2s" };
                 DepthText.Text = $" ({timeStr})";
                 SaveConfig(); // Auto-save
             }
@@ -2383,6 +2383,26 @@ namespace ChessOverlay
             if (_selectedOpening != null)
             {
                 Log($"Selected opening: {_selectedOpening.Name} ({_selectedOpening.Eco})");
+
+                // If it's a black opening and it's currently black's turn,
+                // skip white's first move since it already happened
+                if (!_selectedOpening.ForWhite && !_isWhiteTurn && _openingMoveIndex == 0)
+                {
+                    _openingMoveIndex = 1;  // Skip to black's first response
+                    Log("Auto-advanced to move 1 (black opening, white already moved)");
+                }
+
+                // Similarly for white opening when it's white's turn after black moved
+                if (_selectedOpening.ForWhite && _isWhiteTurn && !string.IsNullOrEmpty(_currentFen))
+                {
+                    // Check if we're past the starting position (a game is in progress)
+                    string fenBoard = _currentFen.Split(' ')[0];
+                    if (fenBoard != "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR")
+                    {
+                        // Game has started, try to match current position with opening
+                        Log("White opening selected mid-game, checking position match");
+                    }
+                }
             }
 
             UpdateOpeningTrainerDisplay();
@@ -2610,13 +2630,15 @@ namespace ChessOverlay
 
                     int analysisTimeMs = _analysisDepth switch
                     {
-                        8 => 500,
-                        12 => 1500,
-                        16 => 3000,
-                        20 => 5000,
-                        _ => 1500
+                        8 => 800,      // Increased from 500
+                        12 => 2000,    // Increased from 1500
+                        16 => 4000,    // Increased from 3000
+                        20 => 7000,    // Increased from 5000
+                        _ => 2000
                     };
 
+                    // Set MultiPV for multiple best moves
+                    _stockfishIn.WriteLine("setoption name MultiPV value 3");
                     _stockfishIn.WriteLine($"position fen {fen}");
                     _stockfishIn.WriteLine($"go movetime {analysisTimeMs}");
                     _stockfishIn.Flush();
